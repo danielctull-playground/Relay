@@ -17,15 +17,15 @@ struct ContextTests {
 
   @Test func `empty context has no items`() throws {
 
-    #expect(throws: Context.ItemNotFound.self) {
+    #expect(throws: Context.NotFound<A>.self) {
       try Context.empty.value(for: A.self)
     }
 
-    #expect(throws: Context.ItemNotFound.self) {
+    #expect(throws: Context.NotFound<B>.self) {
       try Context.empty.value(for: B.self)
     }
 
-    #expect(throws: Context.ItemNotFound.self) {
+    #expect(throws: Context.NotFound<C>.self) {
       try Context.empty.value(for: C.self)
     }
   }
@@ -38,10 +38,10 @@ struct ContextTests {
     context.append(a)
 
     #expect(try context.value(for: A.self) == a)
-    #expect(throws: Context.ItemNotFound.self) {
+    #expect(throws: Context.NotFound<B>.self) {
       try context.value(for: B.self)
     }
-    #expect(throws: Context.ItemNotFound.self) {
+    #expect(throws: Context.NotFound<C>.self) {
       try context.value(for: C.self)
     }
   }
@@ -58,10 +58,10 @@ struct ContextTests {
     context.append(a2)
 
     #expect(try context.value(for: A.self) == a2)
-    #expect(throws: Context.ItemNotFound.self) {
+    #expect(throws: Context.NotFound<B>.self) {
       try context.value(for: B.self)
     }
-    #expect(throws: Context.ItemNotFound.self) {
+    #expect(throws: Context.NotFound<C>.self) {
       try context.value(for: C.self)
     }
   }
@@ -76,10 +76,10 @@ struct ContextTests {
       }
 
       #expect(try context.value(for: A.self) == a)
-      #expect(throws: Context.ItemNotFound.self) {
+      #expect(throws: Context.NotFound<B>.self) {
         try context.value(for: B.self)
       }
-      #expect(throws: Context.ItemNotFound.self) {
+      #expect(throws: Context.NotFound<C>.self) {
         try context.value(for: C.self)
       }
     }
@@ -95,7 +95,7 @@ struct ContextTests {
 
       #expect(try context.value(for: A.self) == a)
       #expect(try context.value(for: B.self) == b)
-      #expect(throws: Context.ItemNotFound.self) {
+      #expect(throws: Context.NotFound<C>.self) {
         try context.value(for: C.self)
       }
     }
@@ -113,7 +113,7 @@ struct ContextTests {
 
       #expect(try context.value(for: A.self) == a)
       #expect(try context.value(for: B.self) == b)
-      #expect(throws: Context.ItemNotFound.self) {
+      #expect(throws: Context.NotFound<C>.self) {
         try context.value(for: C.self)
       }
     }
@@ -128,10 +128,10 @@ struct ContextTests {
       }
 
       #expect(try context.value(for: A.self) == a2)
-      #expect(throws: Context.ItemNotFound.self) {
+      #expect(throws: Context.NotFound<B>.self) {
         try context.value(for: B.self)
       }
-      #expect(throws: Context.ItemNotFound.self) {
+      #expect(throws: Context.NotFound<C>.self) {
         try context.value(for: C.self)
       }
     }

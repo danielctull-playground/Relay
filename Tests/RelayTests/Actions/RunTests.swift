@@ -37,7 +37,7 @@ struct RunTests {
       let script: Run.Script = "\(Message.self)"
 
       #expect(script.value == "$__RELAY_RUN_VARIABLE_00")
-      #expect(throws: Context.ItemNotFound.self) {
+      #expect(throws: Context.NotFound<Message>.self) {
         try script.environment(context: .empty)
       }
     }

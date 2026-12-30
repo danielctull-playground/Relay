@@ -36,10 +36,10 @@ struct ActionTests {
       try await action.perform(context: &context)
 
       #expect(try context.value(for: A.self) == a)
-      #expect(throws: Context.ItemNotFound.self) {
+      #expect(throws: Context.NotFound<B>.self) {
         try context.value(for: B.self)
       }
-      #expect(throws: Context.ItemNotFound.self) {
+      #expect(throws: Context.NotFound<C>.self) {
         try context.value(for: C.self)
       }
     }
@@ -59,7 +59,7 @@ struct ActionTests {
 
       #expect(try context.value(for: A.self) == a)
       #expect(try context.value(for: B.self) == b)
-      #expect(throws: Context.ItemNotFound.self) {
+      #expect(throws: Context.NotFound<C>.self) {
         try context.value(for: C.self)
       }
     }
@@ -87,7 +87,7 @@ struct ActionTests {
 
       #expect(try context.value(for: A.self) == a)
       #expect(try context.value(for: B.self) == b)
-      #expect(throws: Context.ItemNotFound.self) {
+      #expect(throws: Context.NotFound<C>.self) {
         try context.value(for: C.self)
       }
     }
@@ -106,10 +106,10 @@ struct ActionTests {
       try await action.perform(context: &context)
 
       #expect(try context.value(for: A.self) == a2)
-      #expect(throws: Context.ItemNotFound.self) {
+      #expect(throws: Context.NotFound<B>.self) {
         try context.value(for: B.self)
       }
-      #expect(throws: Context.ItemNotFound.self) {
+      #expect(throws: Context.NotFound<C>.self) {
         try context.value(for: C.self)
       }
     }
