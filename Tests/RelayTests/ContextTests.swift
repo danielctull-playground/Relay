@@ -15,6 +15,21 @@ struct ContextTests {
 
   private struct C: Context.Item, Equatable {}
 
+  @Test func `empty context has no items`() throws {
+
+    #expect(throws: Context.ItemNotFound.self) {
+      try Context.empty.value(for: A.self)
+    }
+
+    #expect(throws: Context.ItemNotFound.self) {
+      try Context.empty.value(for: B.self)
+    }
+
+    #expect(throws: Context.ItemNotFound.self) {
+      try Context.empty.value(for: C.self)
+    }
+  }
+
   @Suite struct Builder {
 
     @Test func `one item`() throws {

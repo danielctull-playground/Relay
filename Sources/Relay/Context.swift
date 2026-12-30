@@ -12,6 +12,12 @@ extension Context {
 }
 
 extension Context {
+  public static var empty: Context {
+    Context { _ in return nil }
+  }
+}
+
+extension Context {
 
   /// Retrieve an item of the given type if it exists.
   public func value<Item: Context.Item>(for type: Item.Type) throws -> Item {
