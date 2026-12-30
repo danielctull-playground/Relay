@@ -1,4 +1,5 @@
 import Foundation
+import Subprocess
 
 public enum Run {}
 
@@ -14,19 +15,21 @@ extension Run {
 
 extension Run.Script {
 
-  func environment(context: Context) throws -> [String: String] {
+  func environment(context: Context) throws -> [Environment.Key: String] {
     Dictionary(uniqueKeysWithValues: try variables.enumerated().map { index, variable in
 
       let value = try variable.expand(context)
 
-      let key = index.formatted(
+      let index = index.formatted(
         .number
           .precision(.integerLength(2))
           .grouping(.never)
           .locale(Locale(identifier: "en_US_POSIX"))
       )
 
-      return ("__RELAY_RUN_VARIABLE_\(key)", value)
+      let key = Environment.Key(stringLiteral: "__RELAY_RUN_VARIABLE_\(index)")
+
+      return (key, value)
     })
   }
 }
