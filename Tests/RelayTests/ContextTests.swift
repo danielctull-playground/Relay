@@ -30,6 +30,42 @@ struct ContextTests {
     }
   }
 
+  @Test func `append adds the item to the end of the context`() throws {
+
+    let a = A()
+
+    var context = Context.empty
+    context.append(a)
+
+    #expect(try context.value(for: A.self) == a)
+    #expect(throws: Context.ItemNotFound.self) {
+      try context.value(for: B.self)
+    }
+    #expect(throws: Context.ItemNotFound.self) {
+      try context.value(for: C.self)
+    }
+  }
+
+  @Test func `append overrides prior items`() throws {
+
+    let a1 = A()
+    let a2 = A()
+
+    var context = Context {
+      a1
+    }
+
+    context.append(a2)
+
+    #expect(try context.value(for: A.self) == a2)
+    #expect(throws: Context.ItemNotFound.self) {
+      try context.value(for: B.self)
+    }
+    #expect(throws: Context.ItemNotFound.self) {
+      try context.value(for: C.self)
+    }
+  }
+
   @Suite struct Builder {
 
     @Test func `one item`() throws {

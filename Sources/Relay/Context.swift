@@ -25,6 +25,13 @@ extension Context {
     guard let value = item(type) else { throw ItemNotFound(type: type) }
     return value as! Item
   }
+
+  public mutating func append(_ item: some Item) {
+    self = Context {
+      self
+      item
+    }
+  }
 }
 
 extension Context {
