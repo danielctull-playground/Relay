@@ -17,18 +17,23 @@ struct ContextTests {
 
   @Suite struct Builder {
 
-    @Test func `one item`() {
+    @Test func `one item`() throws {
 
       let a = A()
       let context = Context {
         a
       }
 
-      #expect(context[A.self] == a)
-      #expect(context[B.self] == nil)
+      #expect(try context.value(for: A.self) == a)
+      #expect(throws: Context.ItemNotFound.self) {
+        try context.value(for: B.self)
+      }
+      #expect(throws: Context.ItemNotFound.self) {
+        try context.value(for: C.self)
+      }
     }
 
-    @Test func `multiple items`() {
+    @Test func `multiple items`() throws {
 
       let a = A()
       let b = B()
@@ -37,12 +42,14 @@ struct ContextTests {
         b
       }
 
-      #expect(context[A.self] == a)
-      #expect(context[B.self] == b)
-      #expect(context[C.self] == nil)
+      #expect(try context.value(for: A.self) == a)
+      #expect(try context.value(for: B.self) == b)
+      #expect(throws: Context.ItemNotFound.self) {
+        try context.value(for: C.self)
+      }
     }
 
-    @Test func `nested contexts`() {
+    @Test func `nested contexts`() throws {
 
       let a = A()
       let b = B()
@@ -53,12 +60,14 @@ struct ContextTests {
         c2
       }
 
-      #expect(context[A.self] == a)
-      #expect(context[B.self] == b)
-      #expect(context[C.self] == nil)
+      #expect(try context.value(for: A.self) == a)
+      #expect(try context.value(for: B.self) == b)
+      #expect(throws: Context.ItemNotFound.self) {
+        try context.value(for: C.self)
+      }
     }
 
-    @Test func `later items override prior items`() {
+    @Test func `later items override prior items`() throws {
 
       let a1 = A()
       let a2 = A()
@@ -67,9 +76,13 @@ struct ContextTests {
         a2
       }
 
-      #expect(context[A.self] == a2)
-      #expect(context[B.self] == nil)
-      #expect(context[C.self] == nil)
+      #expect(try context.value(for: A.self) == a2)
+      #expect(throws: Context.ItemNotFound.self) {
+        try context.value(for: B.self)
+      }
+      #expect(throws: Context.ItemNotFound.self) {
+        try context.value(for: C.self)
+      }
     }
   }
 }

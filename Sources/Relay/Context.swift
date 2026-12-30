@@ -14,8 +14,17 @@ extension Context {
 extension Context {
 
   /// Retrieve an item of the given type if it exists.
-  public subscript<Item: Context.Item>(type: Item.Type) -> Item? {
-    item(ItemType(type)) as? Item
+  public func value<Item: Context.Item>(for type: Item.Type) throws -> Item {
+    let type = ItemType(type)
+    guard let value = item(type) else { throw ItemNotFound(type: type) }
+    return value as! Item
+  }
+}
+
+extension Context {
+
+  public struct ItemNotFound: Error {
+    fileprivate let type: ItemType
   }
 }
 
