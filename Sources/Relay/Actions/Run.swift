@@ -1,7 +1,56 @@
 import Foundation
 import Subprocess
 
-public enum Run {}
+/// A shell action.
+public struct Run {
+
+  private let script: Script
+  private let outputLimit: Int
+
+  /// Creates a shell action.
+  ///
+  /// > Note: Exceeding the string limit throws a Subprocess error instead of
+  ///         returning partial output.
+  ///
+  /// - Parameters:
+  ///   - script: The script to run.
+  ///   - outputLimit: The string limit for standard output
+  ///                  and standard error.
+  public init(_ script: Script, outputLimit: Int = .max) {
+    precondition(outputLimit >= 0, "The output limit must not be negative.")
+    self.script = script
+    self.outputLimit = outputLimit
+  }
+}
+
+extension Run: Action {
+
+  public func perform(context: inout Context) async throws {
+
+    let result = try await run(
+      .path("/bin/sh"),
+      arguments: ["-c", script.value],
+      environment: .inherit.updating(script.environment(context: context)),
+      output: .string(limit: outputLimit),
+      error: .string(limit: outputLimit)
+    )
+
+    switch result.terminationStatus.isSuccess {
+    case true:
+      context.append(Success(
+        standardOutput: result.standardOutput,
+        standardError: result.standardError
+      ))
+
+    case false:
+      throw Failure(
+        status: result.terminationStatus,
+        standardOutput: result.standardOutput,
+        standardError: result.standardError
+      )
+    }
+  }
+}
 
 // MARK: - Run.Script
 
@@ -97,5 +146,75 @@ extension Run.Script.Interpolation: StringInterpolationProtocol {
     variables.append(Run.Script.Variable { context in
       try context.value(for: type).description
     })
+  }
+}
+
+// MARK: - Run.Success
+
+extension Run {
+
+  public struct Success: Context.Item {
+
+    public let standardOutput: StandardOutput
+    public let standardError: StandardError
+
+    fileprivate init(standardOutput: String, standardError: String) {
+      self.standardOutput = StandardOutput(value: standardOutput)
+      self.standardError = StandardError(value: standardError)
+    }
+  }
+}
+
+// MARK: - Run.Failure
+
+extension Run {
+
+  public struct Failure: Error {
+
+    public let status: TerminationStatus
+    public let standardOutput: StandardOutput
+    public let standardError: StandardError
+
+    fileprivate init(
+      status: TerminationStatus,
+      standardOutput: String,
+      standardError: String
+    ) {
+      self.status = status
+      self.standardOutput = StandardOutput(value: standardOutput)
+      self.standardError = StandardError(value: standardError)
+    }
+  }
+}
+
+// MARK: - Run.StandardOutput
+
+extension Run {
+
+  public struct StandardOutput: Sendable {
+    fileprivate let value: String
+  }
+}
+
+extension String {
+
+  public init(_ output: Run.StandardOutput) {
+    self = output.value
+  }
+}
+
+// MARK: - Run.StandardError
+
+extension Run {
+
+  public struct StandardError: Sendable {
+    fileprivate let value: String
+  }
+}
+
+extension String {
+
+  public init(_ error: Run.StandardError) {
+    self = error.value
   }
 }
