@@ -71,7 +71,7 @@ extension Run.Script {
 
       let index = index.formatted(
         .number
-          .precision(.integerLength(2))
+          .precision(.integerLength(1...))
           .grouping(.never)
           .locale(Locale(identifier: "en_US_POSIX"))
       )
@@ -136,7 +136,7 @@ extension Run.Script.Interpolation: StringInterpolationProtocol {
 
     let key = variables.count.formatted(
       .number
-        .precision(.integerLength(2))
+        .precision(.integerLength(1...))
         .grouping(.never)
         .locale(Locale(identifier: "en_US_POSIX"))
     )

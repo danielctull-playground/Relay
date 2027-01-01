@@ -113,9 +113,9 @@ struct RunTests {
         git commit -m "\(Message.self)"
         """
 
-      #expect(script.value == #"git commit -m "$__RELAY_RUN_VARIABLE_00""#)
+      #expect(script.value == #"git commit -m "$__RELAY_RUN_VARIABLE_0""#)
       #expect(try script.environment(context: context) == [
-        "__RELAY_RUN_VARIABLE_00" : message.description
+        "__RELAY_RUN_VARIABLE_0" : message.description
       ])
     }
 
@@ -123,7 +123,7 @@ struct RunTests {
 
       let script: Run.Script = "\(Message.self)"
 
-      #expect(script.value == "$__RELAY_RUN_VARIABLE_00")
+      #expect(script.value == "$__RELAY_RUN_VARIABLE_0")
       #expect(throws: Context.NotFound<Message>.self) {
         try script.environment(context: .empty)
       }
@@ -151,12 +151,12 @@ struct RunTests {
         """
 
       #expect(script.value == """
-        git diff "$__RELAY_RUN_VARIABLE_00" "$__RELAY_RUN_VARIABLE_01" --
+        git diff "$__RELAY_RUN_VARIABLE_0" "$__RELAY_RUN_VARIABLE_1" --
         """)
 
       #expect(try script.environment(context: context) == [
-        "__RELAY_RUN_VARIABLE_00": base.description,
-        "__RELAY_RUN_VARIABLE_01": target.description,
+        "__RELAY_RUN_VARIABLE_0": base.description,
+        "__RELAY_RUN_VARIABLE_1": target.description,
       ])
     }
 
@@ -186,16 +186,33 @@ struct RunTests {
         """
 
       #expect(script.value == """
-        git -c user.name="$__RELAY_RUN_VARIABLE_00" \
-        -c user.email="$__RELAY_RUN_VARIABLE_01" \
-        commit -m "$__RELAY_RUN_VARIABLE_02"
+        git -c user.name="$__RELAY_RUN_VARIABLE_0" \
+        -c user.email="$__RELAY_RUN_VARIABLE_1" \
+        commit -m "$__RELAY_RUN_VARIABLE_2"
         """)
 
       #expect(try script.environment(context: context) == [
-        "__RELAY_RUN_VARIABLE_00": name.description,
-        "__RELAY_RUN_VARIABLE_01": email.description,
-        "__RELAY_RUN_VARIABLE_02": message.description,
+        "__RELAY_RUN_VARIABLE_0": name.description,
+        "__RELAY_RUN_VARIABLE_1": email.description,
+        "__RELAY_RUN_VARIABLE_2": message.description,
       ])
+    }
+
+    @Test func `number of variables is unlimited`() throws {
+
+      var interpolation = Run.Script.Interpolation(literalCapacity: 0, interpolationCount: 101)
+      for _ in 0..<101 {
+        interpolation.appendInterpolation(Message.self)
+      }
+      let script = Run.Script(stringInterpolation: interpolation)
+
+      let message = Message()
+
+      #expect(script.value.hasSuffix("$__RELAY_RUN_VARIABLE_100"))
+
+      let environment = try script.environment(context: Context { message })
+      #expect(environment.count == 101)
+      #expect(environment["__RELAY_RUN_VARIABLE_100"] == message.description)
     }
   }
 }
